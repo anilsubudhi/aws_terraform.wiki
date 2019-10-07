@@ -522,3 +522,361 @@ Do you want to perform these actions?
 * aws_instance.example: **Creation complete after 33s [id=i-0e32654fe2ac4523b**]
 
 Apply complete! **Resources: 2 added, 0 changed, 1 destroyed.**
+
+**Code updated to use variables:**
+
+>     provider "aws" {
+>       region = "ap-south-1"
+>     }
+>     resource "aws_instance" "example" {
+>       ami                    = "ami-0cb0e70f44e1a4bb5"
+>       instance_type          = "t2.micro"
+>       vpc_security_group_ids = [aws_security_group.instance.id]
+>       user_data = <<-EOF
+>                   #!/bin/bash
+>                   echo "Hello, World" > index.html
+>                   nohup busybox httpd -f -p ${var.server_port} &
+>                   EOF
+>       tags = {
+>         Name = "terraform-example"
+>       }
+>     }
+>     resource "aws_security_group" "instance" {
+>       name = "terraform-example-instance"
+>       ingress {
+>         from_port   = var.server_port
+>         to_port     = var.server_port
+>         protocol    = "tcp"
+>         cidr_blocks = ["0.0.0.0/0"]
+>       }
+>     }
+>     variable "server_port" {
+>       description = "The port the server will use for HTTP requests"
+>       type        = number
+>     }
+
+> **$ terraform apply**
+
+var.server_port
+  The port the server will use for HTTP requests
+
+  Enter a value: 8080
+
+
+An execution plan has been generated and is shown below.
+Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  #### aws_instance.example will be created
+      + resource "aws_instance" "example" {
+      + ami                          = "ami-0cb0e70f44e1a4bb5"
+      + arn                          = (known after apply)
+      + associate_public_ip_address  = (known after apply)
+      + availability_zone            = (known after apply)
+      + cpu_core_count               = (known after apply)
+      + cpu_threads_per_core         = (known after apply)
+      + get_password_data            = false
+      + host_id                      = (known after apply)
+      + id                           = (known after apply)
+      + instance_state               = (known after apply)
+      + instance_type                = "t2.micro"
+      + ipv6_address_count           = (known after apply)
+      + ipv6_addresses               = (known after apply)
+      + key_name                     = (known after apply)
+      + network_interface_id         = (known after apply)
+      + password_data                = (known after apply)
+      + placement_group              = (known after apply)
+      + primary_network_interface_id = (known after apply)
+      + private_dns                  = (known after apply)
+      + private_ip                   = (known after apply)
+      + public_dns                   = (known after apply)
+      + public_ip                    = (known after apply)
+      + security_groups              = (known after apply)
+      + source_dest_check            = true
+      + subnet_id                    = (known after apply)
+      + tags                         = {
+          + "Name" = "terraform-example"
+        }
+      + tenancy                      = (known after apply)
+      + user_data                    = "925b2a51ef0721d3d7474984f1fc2d37988485f0"
+      + volume_tags                  = (known after apply)
+      + vpc_security_group_ids       = (known after apply)
+
+      + ebs_block_device {
+          + delete_on_termination = (known after apply)
+          + device_name           = (known after apply)
+          + encrypted             = (known after apply)
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + snapshot_id           = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = (known after apply)
+          + volume_type           = (known after apply)
+        }
+
+      + ephemeral_block_device {
+          + device_name  = (known after apply)
+          + no_device    = (known after apply)
+          + virtual_name = (known after apply)
+        }
+
+      + network_interface {
+          + delete_on_termination = (known after apply)
+          + device_index          = (known after apply)
+          + network_interface_id  = (known after apply)
+        }
+
+      + root_block_device {
+          + delete_on_termination = (known after apply)
+          + encrypted             = (known after apply)
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = (known after apply)
+          + volume_type           = (known after apply)
+        }
+    }
+
+  #### aws_security_group.instance will be created
+      + resource "aws_security_group" "instance" {
+      + arn                    = (known after apply)
+      + description            = "Managed by Terraform"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = [
+          + {
+              + cidr_blocks      = [
+                  + "0.0.0.0/0",
+                ]
+              + description      = ""
+              + from_port        = 8080
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "tcp"
+              + security_groups  = []
+              + self             = false
+              + to_port          = 8080
+            },
+        ]
+      + name                   = "terraform-example-instance"
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + vpc_id                 = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: yes
+
+* aws_security_group.instance: Creating...
+* aws_security_group.instance: **Creation complete after 2s [id=sg-0c295c6a572db2703]**
+* aws_instance.example: Creating...
+* aws_instance.example: Still creating... [10s elapsed]
+* aws_instance.example: Still creating... [20s elapsed]
+* aws_instance.example: Still creating... [30s elapsed]
+* aws_instance.example: **Creation complete after 33s [id=i-077c2d33195e4f7fa]**
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+**Cluster setup:**
+
+>     rovider "aws" {
+>       region = "ap-south-1"
+>     }
+>     resource "aws_instance" "example" {
+>       ami                    = "ami-0cb0e70f44e1a4bb5"
+>       instance_type          = "t2.micro"
+>       vpc_security_group_ids = [aws_security_group.instance.id]
+>       user_data = <<-EOF
+>                   #!/bin/bash
+>                   echo "Hello, World" > index.html
+>                   nohup busybox httpd -f -p ${var.server_port} &
+>                   EOF
+>       tags = {
+>         Name = "terraform-example"
+>       }
+>     }
+
+>     resource "aws_launch_configuration" "example" {
+>       image_id        = "ami-0cb0e70f44e1a4bb5"
+>       instance_type   = "t2.micro"
+>       security_groups = [aws_security_group.instance.id]
+>       user_data = <<-EOF
+>                   #!/bin/bash
+>                   echo "Hello, World" > index.html
+>                   nohup busybox httpd -f -p ${var.server_port} &
+>                   EOF
+>       # Required when using a launch configuration with an auto scaling group.
+>       # https://www.terraform.io/docs/providers/aws/r/launch_configuration.html
+>       lifecycle {
+>         create_before_destroy = true
+>       }
+>     }
+>     resource "aws_security_group" "instance" {
+>       name = "terraform-example-instance"
+>       ingress {
+>         from_port   = var.server_port
+>         to_port     = var.server_port
+>         protocol    = "tcp"
+>         cidr_blocks = ["0.0.0.0/0"]
+>       }
+>     }
+>     variable "server_port" {
+>       description = "The port the server will use for HTTP requests"
+>       type        = number
+>     }
+
+>     data "aws_vpc" "default" {
+>       default = true
+>     }
+
+>     data "aws_subnet_ids" "default" {
+>       vpc_id = data.aws_vpc.default.id
+>     }
+
+>     resource "aws_autoscaling_group" "example" {
+>       launch_configuration = aws_launch_configuration.example.name
+>       vpc_zone_identifier  = data.aws_subnet_ids.default.ids
+>       target_group_arns = [aws_lb_target_group.asg.arn]
+>       health_check_type = "ELB"
+>       min_size = 2
+>       max_size = 4
+>       tag {
+>         key                 = "Name"
+>         value               = "terraform-asg-example"
+>         propagate_at_launch = true
+>       }
+>     }
+
+>     resource "aws_lb" "example" {
+>       name               = "terraform-asg-example"
+>       load_balancer_type = "application"
+>       subnets            = data.aws_subnet_ids.default.ids
+>       security_groups    = [aws_security_group.alb.id]
+>     }
+
+>     resource "aws_lb_listener" "http" {
+>       load_balancer_arn = aws_lb.example.arn
+>       port              = 80
+>       protocol          = "HTTP"
+>       # By default, return a simple 404 page
+>       default_action {
+>         type = "fixed-response"
+>         fixed_response {
+>           content_type = "text/plain"
+>           message_body = "404: page not found"
+>           status_code  = 404
+>         }
+>       }
+>     }
+
+>     resource "aws_security_group" "alb" {
+>       name = "terraform-example-alb"
+>       # Allow inbound HTTP requests
+>       ingress {
+>         from_port   = 80
+>         to_port     = 80
+>         protocol    = "tcp"
+>         cidr_blocks = ["0.0.0.0/0"]
+>       }
+>       # Allow all outbound requests
+>       egress {
+>         from_port   = 0
+>         to_port     = 0
+>         protocol    = "-1"
+>         cidr_blocks = ["0.0.0.0/0"]
+>       }
+>     }
+
+>     resource "aws_lb_target_group" "asg" {
+>       name     = "terraform-asg-example"
+>       port     = var.server_port
+>       protocol = "HTTP"
+>       vpc_id   = data.aws_vpc.default.id
+>       health_check {
+>         path                = "/"
+>         protocol            = "HTTP"
+>         matcher             = "200"
+>         interval            = 15
+>         timeout             = 3
+>         healthy_threshold   = 2
+>         unhealthy_threshold = 2
+>       }
+>     }
+
+>     resource "aws_lb_listener_rule" "asg" {
+>       listener_arn = aws_lb_listener.http.arn
+>       priority     = 100
+>       condition {
+>         field  = "path-pattern"
+>         values = ["*"]
+>       }
+>       action {
+>         type             = "forward"
+>         target_group_arn = aws_lb_target_group.asg.arn
+>       }
+>     }
+
+>     output "alb_dns_name" {
+>       value       = aws_lb.example.dns_name
+>       description = "The domain name of the load balancer"
+>     }
+
+> **$ terraform apply**
+
+>     aws_launch_configuration.example: Creating...
+>     aws_security_group.alb: Creating...
+>     aws_lb_target_group.asg: Creating...
+>     aws_security_group.alb: Creation complete after 4s [id=sg-010c78a9f98993718]
+>     aws_lb.example: Creating...
+>     aws_lb_target_group.asg: Creation complete after 8s [id=arn:aws:elasticloadbalancing:ap-south-1:872636186548:targetgroup/terraform-asg-example/3203f6c8a64de658]
+>     aws_lb.example: Still creating... [10s elapsed]
+>     aws_lb.example: Still creating... [20s elapsed]
+>     aws_lb.example: Still creating... [30s elapsed]
+>     aws_lb.example: Still creating... [40s elapsed]
+>     aws_lb.example: Still creating... [50s elapsed]
+>     aws_lb.example: Still creating... [1m0s elapsed]
+>     aws_lb.example: Still creating... [1m10s elapsed]
+>     aws_lb.example: Still creating... [1m20s elapsed]
+>     aws_lb.example: Still creating... [1m30s elapsed]
+>     aws_lb.example: Still creating... [1m40s elapsed]
+>     aws_lb.example: Still creating... [1m50s elapsed]
+>     aws_lb.example: Still creating... [2m0s elapsed]
+>     aws_lb.example: Still creating... [2m10s elapsed]
+>     aws_lb.example: Still creating... [2m20s elapsed]
+>     aws_lb.example: Creation complete after 2m29s [id=arn:aws:elasticloadbalancing:ap-south-1:872636186548:loadbalancer/app/terraform-asg-example/dc9b622d2ee89a0a]
+>     aws_lb_listener.http: Creating...
+>     aws_lb_listener.http: Creation complete after 0s [id=arn:aws:elasticloadbalancing:ap-south-1:872636186548:listener/app/terraform-asg-example/dc9b622d2ee89a0a/54f31abb757210c2]
+>     aws_lb_listener_rule.asg: Creating...
+>     aws_lb_listener_rule.asg: Creation complete after 1s [id=arn:aws:elasticloadbalancing:ap-south-1:872636186548:listener-rule/app/terraform-asg-example/dc9b622d2ee89a0a/54f31abb757210c2/1730a9c416d48fb9]
+>     aws_launch_configuration.example: Creating...
+>     aws_launch_configuration.example: Creation complete after 2s [id=terraform-20191007145630754700000001]
+>     aws_autoscaling_group.example: Creating...
+>     aws_autoscaling_group.example: Still creating... [10s elapsed]
+>     aws_autoscaling_group.example: Still creating... [20s elapsed]
+>     aws_autoscaling_group.example: Still creating... [30s elapsed]
+>     aws_autoscaling_group.example: Still creating... [40s elapsed]
+>     aws_autoscaling_group.example: Still creating... [50s elapsed]
+>     aws_autoscaling_group.example: Still creating... [1m0s elapsed]
+>     aws_autoscaling_group.example: Still creating... [1m10s elapsed]
+>     aws_autoscaling_group.example: Still creating... [1m20s elapsed]
+>     aws_autoscaling_group.example: Still creating... [1m30s elapsed]
+>     aws_autoscaling_group.example: Still creating... [1m40s elapsed]
+>     aws_autoscaling_group.example: Still creating... [1m50s elapsed]
+>     aws_autoscaling_group.example: Still creating... [2m0s elapsed]
+>     aws_autoscaling_group.example: Still creating... [2m10s elapsed]
+>     aws_autoscaling_group.example: Still creating... [2m20s elapsed]
+>     aws_autoscaling_group.example: Still creating... [2m30s elapsed]
+>     aws_autoscaling_group.example: Still creating... [2m40s elapsed]
+>     aws_autoscaling_group.example: Creation complete after 2m48s [id=tf-asg-20191007145631680300000002]
+>     Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+>     Outputs:
+
+>     alb_dns_name = terraform-asg-example-1460324921.ap-south-1.elb.amazonaws.com
